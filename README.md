@@ -4,10 +4,10 @@
 
 1. Copy the `AQUAR-Fresh-Website` folder into `C:\\xampp\\htdocs`.
 2. Start **Apache** and **MySQL** in XAMPP.
-3. Keep your existing MySQL database named `aquar_fresh` and its `users`, `products`, `orders`, and `order_items` tables.
-4. Open `http://localhost/AQUAR-Fresh-Website/`.
+3. Keep your existing MySQL database named `aquafresh_db` and its `users`, `products`, `orders`, and `order_items` tables.
+4. Open `http://http://localhost/aquarfresh/aquafresh/index.html/`.
 5. Test the PHP-to-MySQL connection at `http://localhost/AQUAR-Fresh-Website/API/test.php`.
-6. Open `http://localhost/AQUAR-Fresh-Website/pages/login.html` to log in.
+6. Open `http://http://localhost/aquarfresh/aquafresh/login.html` to log in.
 
 **Do not run `backend/app.py` or use port 5000.** This version uses PHP through Apache.
 

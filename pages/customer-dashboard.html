@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AQUAR Fresh | Customer Dashboard</title>
-    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../style.css">
 </head>
 <body>
     <main class="dashboard">
@@ -26,7 +26,7 @@
     </main>
 
     <script>
-        const API = "../API/index.php";
+        const API = "../endpoints/database.php";
         const token = localStorage.getItem("aquarToken");
         const user = JSON.parse(localStorage.getItem("aquarUser") || "null");
 
