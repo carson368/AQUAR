@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#073b4c" />
+  <title>AQUAR Fresh — Pure water, delivered</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="announcement">Fresh water, right when you need it <span>·</span> Simple ordering, convenient delivery</div>
+
+<header class="site-header">
+    <a href="index.html" class="brand">
+        <span class="brand-icon">A</span>
+        <span>AQUAR<span class="brand-light">FRESH</span></span>
+    </a>
+
+    <nav class="main-nav">
+        <a href="#home">Home</a>
+        <a href="#products">Our Water</a>
+        <a href="#how-it-works">How It Works</a>
+    </nav>
+
+    <div class="header-actions">
+        <a href="pages/login.html" class="login-link">Login</a>
+        <a href="pages/register.html" class="header-cta">Get Started ↗</a>
+    </div>
+</header>
+
+
+  <main>
+    
+<section class="hero" id="home">
+    <div class="hero-content">
+        <span class="hero-tag">PURE WATER. FRESH LIVING.</span>
+
+        <h1>Pure hydration.<br>
+            <span>Delivered to your door.</span>
+        </h1>
+
+        <p>
+            Enjoy clean, refreshing drinking water without the hassle.
+            Order your AQUAR Fresh water and let us bring freshness to you.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="pages/customer-dashboard.html" class="hero-primary">
+                Order Water <span>↗</span>
+            </a>
+            <a href="#products" class="hero-secondary">
+                Explore Products
+            </a>
+        </div>
+
+        <div class="hero-trust">
+            <div>
+                <strong>100%</strong>
+                <span>Freshness focused</span>
+            </div>
+            <div>
+                <strong>20L</strong>
+                <span>Family-sized refills</span>
+            </div>
+            <div>
+                <strong>Easy</strong>
+                <span>Home delivery</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-visual">
+        <div class="water-circle"></div>
+        <div class="hero-water-card">
+            <div class="water-drop">💧</div>
+            <span>AQUAR FRESH</span>
+            <h2>Refresh your day.</h2>
+            <p>Clean drinking water, made convenient.</p>
+            <div class="water-card-bottom">PURE • FRESH • EVERYDAY</div>
+        </div>
+        <div class="floating-label">Freshness delivered ✦</div>
+    </div>
+</section>
+
+
+    <section class="trust-strip"><div><b>01</b><span>Choose your water</span></div><i></i><div><b>02</b><span>Place your order</span></div><i></i><div><b>03</b><span>Get it delivered</span></div></section>
+
+    <section class="section products-section" id="products">
+    <!-- Paste the new product section content here -->
+</section>
+
+    <section class="how-section" id="how">
+      <div class="how-intro"><div class="eyebrow light-eyebrow">A REFRESHINGLY SIMPLE ROUTINE</div><h2>Water on your<br><em>terms.</em></h2><p>From choosing a refill to following your order, AQUAR keeps the process straightforward.</p><button class="button button-light" id="howOrder">Place an order <span>↗</span></button></div>
+      <div class="steps">
+        <article class="step"><span class="step-no">01</span><div class="step-icon">◈</div><h3>Choose your water</h3><p>Browse available water options and select the size and quantity you need.</p></article>
+        <article class="step"><span class="step-no">02</span><div class="step-icon">⌁</div><h3>Checkout with ease</h3><p>Add your delivery location and choose M-Pesa or cash as your payment preference.</p></article>
+        <article class="step"><span class="step-no">03</span><div class="step-icon">↗</div><h3>Follow your order</h3><p>Check your order status as it moves from confirmation to delivery.</p></article>
+      </div>
+    </section>
+
+    <section class="why-section" id="why"><div class="why-art"><div class="circle-water"><span>滴</span></div><div class="why-stamp">AQUAR<br>FRESH<br>EVERY DAY</div></div><div class="why-copy"><div class="eyebrow">WHY AQUAR FRESH</div><h2>Less running around.<br><em>More living.</em></h2><p>Getting your drinking water should fit into your life, not interrupt it. AQUAR Fresh brings product selection, ordering and delivery updates together in one convenient place.</p><div class="benefit-list"><div><span>✓</span><p><b>Simple product choices</b><small>Clear sizes and upfront prices.</small></p></div><div><span>✓</span><p><b>Convenient checkout</b><small>Choose your preferred payment method.</small></p></div><div><span>✓</span><p><b>Order visibility</b><small>Keep up with your order status.</small></p></div></div></div></section>
+  </main>
+
+  <footer class="footer"><a class="brand footer-brand" href="#"><span class="brand-mark">A</span><span>AQUAR<span class="brand-light">FRESH</span></span></a><p>Good water. Good days.</p><span class="copyright">© 2026 AQUAR Fresh. All rights reserved.</span></footer>
+
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+      <div id="modalContent"></div>
+    </section>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+
+<footer class="aquar-footer">
+    <div class="footer-main">
+        <div class="footer-brand">
+            <a href="index.html" class="brand">
+                <span class="brand-icon">A</span>
+                <span>AQUAR<span class="brand-light">FRESH</span></span>
+            </a>
+            <p>Pure hydration. Fresh living.<br>
+            Bringing quality drinking water closer to you.</p>
+        </div>
+
+        <div class="footer-links">
+            <h3>Explore</h3>
+            <a href="#home">Home</a>
+            <a href="#products">Our Water</a>
+            <a href="pages/login.html">Customer Login</a>
+            <a href="pages/register.html">Create Account</a>
+        </div>
+
+        <div class="footer-links">
+            <h3>Customer Care</h3>
+            <a href="pages/customer-dashboard.html">Order Water</a>
+            <a href="pages/order-tracking.html">Track Orders</a>
+            <a href="mailto:hello@aquarfresh.com">Email Us</a>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <span>© 2026 AQUAR Fresh. All rights reserved.</span>
+        <span>PURE · FRESH · EVERYDAY</span>
+    </div>
+</footer>
+
+</body>
+</html>

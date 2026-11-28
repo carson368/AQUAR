@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AQUAR Fresh | Checkout</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+    <main class="dashboard">
+        <h1>Complete Your Order</h1>
+
+        <div id="orderSummary"></div>
+
+        <form id="checkoutForm">
+            <label>Delivery Address</label>
+            <textarea id="address" required placeholder="Enter your full delivery address"></textarea>
+
+           <label>Payment Method</label>
+<select id="paymentMethod" required>
+    <option value="M-Pesa">M-Pesa</option>
+    <option value="Cash">Cash on Delivery</option>
+</select>
+
+<label for="mpesaPhone">M-Pesa Phone Number</label>
+<input
+    type="tel"
+    id="mpesaPhone"
+    placeholder="e.g. 0712345678"
+   pattern="^(07|01)[0-9]{8}$"
+    required
+>
+
+            <button type="submit">Place Order</button>
+        </form>
+
+        <p id="message"></p>
+    </main>
+
+    <script>
+        const API = "../API/index.php";
+        const token = localStorage.getItem("aquarToken");
+        const cart = JSON.parse(sessionStorage.getItem("aquarCheckoutCart") || "[]");
+
+        if (!token) {
+            window.location.href = "login.html";
+        }
+
+        if (cart.length === 0) {
+            document.getElementById("orderSummary").textContent = "Your cart is empty.";
+            document.getElementById("checkoutForm").style.display = "none";
+        } else {
+            const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+            document.getElementById("orderSummary").innerHTML = `
+                <h2>Order Summary</h2>
+                ${cart.map(item => `<p>${item.name} × ${item.quantity}</p>`).join("")}
+                <h3>Total: KSh ${total}</h3>
+            `;
+        }
+
+        document.getElementById("checkoutForm").addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const message = document.getElementById("message");
+            const button = event.target.querySelector("button");
+
+            button.disabled = true;
+            message.textContent = "Submitting your order...";
+
+            try {
+                const response = await fetch(`${API}?route=orders`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        items: cart.map(item => ({
+                            product_id: item.product_id,
+                            quantity: item.quantity
+                        })),
+                        address: document.getElementById("address").value,
+                        payment_method: document.getElementById("paymentMethod").value
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || "Order could not be placed.");
+                }
+
+                sessionStorage.removeItem("aquarCheckoutCart");
+                localStorage.setItem("aquarLastOrderNumber", data.order_number);
+
+                let confirmation = "Order placed! Your order number is " + data.order_number;
+
+                if (document.getElementById("paymentMethod").value === "M-Pesa") {
+                    const paymentResponse = await fetch(
+                        `${API}?route=mpesa/stkpush/${encodeURIComponent(data.order_number)}`,
+                        {
+                            method: "POST",
+                            headers: { "Authorization": `Bearer ${token}` }
+                        }
+                    );
+                    const paymentData = await paymentResponse.json();
+
+                    if (!paymentResponse.ok) {
+                        throw new Error(
+                            confirmation + ". M-Pesa was not initiated: " +
+                            (paymentData.message || "Please contact AQUAR support.")
+                        );
+                    }
+                    confirmation += ". " + (paymentData.message || "Check your phone for the M-Pesa prompt.");
+                }
+
+                message.textContent = confirmation;
+
+                setTimeout(() => {
+                    window.location.href = "order-tracking.html";
+                }, 2500);
+
+            } catch (error) {
+                message.textContent = error.message;
+                button.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
