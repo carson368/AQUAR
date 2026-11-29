@@ -13,11 +13,13 @@
     <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="announcement">Fresh water, right when you need it <span>·</span> Simple ordering, convenient delivery</div>
+  <div class="announcement">Bringing quality drinking water closer to you <span>·</span> Simple ordering, convenient delivery</div>
 
 <header class="site-header">
     <a href="index.html" class="brand">
-        <span class="brand-icon">A</span>
+        <span class="brand-icon">
+            <img src = "assets/aquar-water-logo.png" alt = "Aquar Logo">
+        </span>
         <span>AQUAR<span class="brand-light">FRESH</span></span>
     </a>
 
@@ -25,7 +27,7 @@
         <a href="#home">Home</a>
         <a href="#products">Our Water</a>
         <a href="#how">How It Works</a>
-        <a href="#why">Why AqUAR</a>
+        <a href="#why">Why Aquar</a>
     </nav>
 
     <div class="header-actions">
@@ -39,15 +41,15 @@
     
 <section class="hero" id="home">
     <div class="hero-content">
-        <span class="hero-tag">PURE WATER. FRESH LIVING.</span>
+        <span class="hero-tag">QUALITY WATER. QUALITY LIFE.</span>
 
-        <h1>Pure hydration.<br>
-            <span>Delivered to your door.</span>
+        <h1>Fresh Water,<br>
+            <span>Delivered to your doorstep.</span>
         </h1>
 
         <p>
             Enjoy clean, refreshing drinking water without the hassle.
-            Order your AQUAR Fresh water and let us bring freshness to you.
+            Order from AQUAR Fresh water and let us bring freshness to you.
         </p>
 
         <div class="hero-buttons">
@@ -78,11 +80,13 @@
     <div class="hero-visual">
         <div class="water-circle"></div>
         <div class="hero-water-card">
-            <div class="water-drop">💧</div>
+            <div class="water-drop">
+                <img src = "assets/water.jpg" alt = "Fresh Water">
+            </div>
             <span>AQUAR FRESH</span>
             <h2>Refresh your day.</h2>
-            <p>Clean drinking water, made convenient.</p>
-            <div class="water-card-bottom">PURE • FRESH • EVERYDAY</div>
+            <p>Clean drinking water, readily available.</p>
+            <div class="water-card-bottom">CLEAN • FRESH • REFRESHING</div>
         </div>
         <div class="floating-label">Freshness delivered ✦</div>
     </div>
@@ -164,8 +168,10 @@
 
       <section class="why-section" id="why">
           <div class="why-art">
-              <div class="circle-water"><span>滴</span></div>
-              <div class="why-stamp">AQUAR<br />FRESH<br />EVERY DAY</div>
+              <div class="circle-water"><span>`
+                  <img src = "assets/waterjug.png" alt = "Water">
+              </span></div>
+              <div class="why-stamp">FRESH<br />WATER<br />EVERYDAY</div>
           </div>
           <div class="why-copy">
               <div class="eyebrow">WHY AQUAR FRESH</div>
@@ -217,10 +223,12 @@
     <div class="footer-main">
         <div class="footer-brand">
             <a href="index.html" class="brand">
-                <span class="brand-icon">A</span>
+                <span class="brand-icon">
+                    <img src = "assets/aquar-water-logo.png" alt = "Aquar Fresh Logo">
+                </span>
                 <span>AQUAR<span class="brand-light">FRESH</span></span>
             </a>
-            <p>Pure hydration. Fresh living.<br>
+            <p>Quality Water. Quality life.<br>
             Bringing quality drinking water closer to you.</p>
         </div>
 
@@ -242,9 +250,41 @@
 
     <div class="footer-bottom">
         <span>© 2026 AQUAR Fresh. All rights reserved.</span>
-        <span>PURE · FRESH · EVERYDAY</span>
+        <span>CLEAN · FRESH · REFRESHING</span>
     </div>
 </footer>
+  <script>
+      (function () {
+          const links = [...document.querySelectorAll(".main-nav a[href^='#']")];
+          const sections = links
+              .map(a => document.querySelector(a.getAttribute("href")))
+              .filter(Boolean);
+          let lockUntil = 0;
+
+          function setActive(id) {
+              links.forEach(a =>
+                  a.classList.toggle("active", a.getAttribute("href") === "#" + id)
+              );
+          }
+
+          // Pressing a link underlines it straight away
+          links.forEach(a => a.addEventListener("click", () => {
+              setActive(a.getAttribute("href").slice(1));
+              lockUntil = Date.now() + 1000; // ignore scroll updates while the page glides there
+          }));
+
+          // Scrolling updates the underline to the section in view
+          const observer = new IntersectionObserver(entries => {
+              if (Date.now() < lockUntil) return;
+              entries.forEach(entry => {
+                  if (entry.isIntersecting) setActive(entry.target.id);
+              });
+          }, { rootMargin: "-40% 0px -55% 0px" });
+
+          sections.forEach(section => observer.observe(section));
+          setActive(location.hash ? location.hash.slice(1) : "home");
+      })();
+  </script>
 
 </body>
 </html>

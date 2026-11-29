@@ -1,3 +1,6 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap');
+
 * {
     box-sizing: border-box
 }
@@ -11,7 +14,8 @@
     --ink: #102f3b;
     --muted: #657b83;
     --paper: #fbfdfc;
-    --line: #e3eeec
+    --line: #e3eeec;
+
 }
 
 html {
@@ -166,6 +170,8 @@ body {
     display: flex;
     align-items: center;
     gap: 9px
+    text-decoration-line: underline;
+    text-decoration-color: black;
 }
 
 .eyebrow-dot {
@@ -689,7 +695,7 @@ body {
 }
 
 .how-intro h2 em {
-    font-family: "Nunito" , sans-serif;
+    font-family: "Manrope" , sans-serif;
     color: #86d4ce
 }
 
@@ -765,8 +771,14 @@ body {
 
 .why-art {
     height: 370px;
-    background: #e6f5f0;
-    border-radius: 48% 48% 12px 12px;
+
+    background-image:
+            linear-gradient(rgba(230, 245, 240, .55), rgba(230, 245, 240,.20)),
+            url("assets/waterbackground.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    border-radius: none;
     position: relative;
     display: grid;
     place-items: center;
@@ -777,17 +789,25 @@ body {
     width: 230px;
     height: 230px;
     border-radius: 50%;
-    background: radial-gradient(circle at 30% 25%, #eaffff, #85d2cf 65%, #31969e);
+    overflow: hidden;
+    position: relative;
     display: grid;
     place-items: center;
-    box-shadow: 20px 25px 35px #145a5b26, inset -14px -18px 24px #176a7526
+    background: radial-gradient(circle at 30% 25%, #eaffff, #85d2cf 65%, #31969e);
+    box-shadow: 20px 25px 35px #145a5b26, inset -14px -18px 24px #176a7526;
 }
 
-.circle-water span {
-    font-size: 65px;
-    color: #f3ffff;
-    transform: rotate(15deg)
+.circle-water img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 0;
+    display: block;
 }
+
 
 .why-stamp {
     position: absolute;
@@ -804,7 +824,7 @@ body {
     letter-spacing: .1em;
     color: #2b8185;
     transform: rotate(10deg);
-    box-shadow: 0 6px 20px #174c4c12
+    box-shadow: 0 6px 20px #174c4c12;
 }
 
 .why-copy h2 {
@@ -864,7 +884,7 @@ body {
 
 .footer {
     padding: 30px 9%;
-    background: #f0f7f4;
+    background: var(--deep);
     display: flex;
     align-items: center;
     justify-content: space-between
@@ -1331,9 +1351,8 @@ body {
    AQUAR FRESH — PREMIUM WEBSITE EXPERIENCE
 ========================================= */
 
-@import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap');
-');
+
+
 
 body:has(.dashboard),
 body:has(.auth-container) {
@@ -1667,14 +1686,20 @@ body:has(.dashboard) {
 .brand-icon {
     display: grid;
     place-items: center;
-    width: 38px;
-    height: 38px;
-    background: #087d80;
-    color: white;
-    border-radius: 12px;
-    font-size: 22px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #e1f4f0; /* optional subtle background to fill any transparent corners */
+    overflow: hidden;
+    flex-shrink: 0;
 }
 
+.brand-icon img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
 .brand-light {
     color: #0caaa1;
     margin-left: 4px;
@@ -1719,8 +1744,46 @@ body:has(.dashboard) {
 
 @media(max-width: 700px) {
     .site-header {
+        height: auto;              /* removes the old fixed height */
         flex-wrap: wrap;
-        padding: 14px 5%;
+        justify-content: space-between;
+        gap: 10px 12px;
+        padding: 12px 5%;
+    }
+
+    .brand {
+        font-size: 17px;
+    }
+
+    .brand-icon {
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #e1f4f0; /* optional subtle background to fill any transparent corners */
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+
+    .brand-icon img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .header-actions {
+        gap: 14px;
+    }
+
+    .login-link {
+        font-size: 13px;
+    }
+
+    .header-cta {
+        padding: 9px 14px;
+        font-size: 13px;
     }
 
     .main-nav {
@@ -1728,13 +1791,13 @@ body:has(.dashboard) {
         width: 100%;
         justify-content: center;
         gap: 20px;
+        padding-top: 2px;
     }
 
     .main-nav a {
         font-size: 12px;
     }
 }
-
 
 /* AQUAR PREMIUM HERO */
 
@@ -1755,6 +1818,7 @@ body:has(.dashboard) {
 
 .hero-tag {
     display: inline-block;
+    font-family: 'Manrope', sans-serif;
     color: #078b83;
     background: #d8f1eb;
     padding: 9px 15px;
@@ -1779,7 +1843,8 @@ body:has(.dashboard) {
 
 .hero-content>p {
     max-width: 490px;
-    color: #668185;
+    color: black;
+    font-weight: bold;
     line-height: 1.9;
     font-size: 16px;
 }
@@ -1840,7 +1905,8 @@ body:has(.dashboard) {
 .hero-trust span {
     font-family: 'Nunito', sans-serif;
     font-size: 11px;
-    color: #779294;
+    color: black;
+    font-weight: bold;
 }
 
 .hero-visual {
@@ -1864,7 +1930,7 @@ body:has(.dashboard) {
     width: 255px;
     min-height: 335px;
     box-sizing: border-box;
-    padding: 28px;
+    padding: 20px;
     border-radius: 28px;
     background: linear-gradient(155deg, #ffffff, #e7f8f4);
     box-shadow: 0 30px 60px rgba(0, 61, 65, .19);
@@ -1910,8 +1976,10 @@ body:has(.dashboard) {
 
 .floating-label {
     position: absolute;
+    top: 16px;
     right: 0;
-    bottom: 30px;
+    bottom: auto;
+    z-index: 3;
     background: white;
     color: #087d80;
     padding: 14px 20px;
@@ -1922,6 +1990,13 @@ body:has(.dashboard) {
 }
 
 @media(max-width: 800px) {
+    .floating-label {
+            top: 10px;
+            right: 0;
+            bottom: auto;
+            padding: 10px 14px;
+            font-size: 11px;
+        }
     .hero {
         grid-template-columns: 1fr;
         padding: 65px 7%;
@@ -2362,4 +2437,109 @@ body:has(.dashboard) {
     .products-section {
         padding: 65px 7%;
     }
+}
+/* Underline for the current nav item */
+.main-nav a {
+    position: relative;
+    padding-bottom: 6px;
+}
+
+.main-nav a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: #079b93;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .25s ease;
+}
+
+.main-nav a.active {
+    color: #079b93;
+}
+
+.main-nav a.active::after {
+    transform: scaleX(1);
+}
+body:has(.auth-container) {
+    background-color: #063b43;
+    background-image:
+        linear-gradient(160deg, rgba(6, 47, 62, .80) 0%, rgba(8, 127, 156, .48) 55%, rgba(12, 170, 161, .34) 100%),
+        url("assets/aquar-water-background.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.auth-container {
+    background: rgba(255, 255, 255, .90);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, .65);
+    box-shadow: 0 30px 80px rgba(0, 25, 38, .35);
+}
+
+.auth-container::before {
+    content: "A";
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 22px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #087d80, #0caaa1);
+    color: #fff;
+    font: 800 24px 'Nunito', sans-serif;
+    box-shadow: 0 10px 22px rgba(8, 125, 128, .30);
+}
+
+.auth-container button {
+    background: linear-gradient(135deg, #087d80, #0caaa1);
+    box-shadow: 0 10px 24px rgba(8, 125, 128, .28);
+}
+
+.auth-container button:hover {
+    background: linear-gradient(135deg, #065b63, #087d80);
+}
+
+@media (max-width: 620px) {
+    body:has(.auth-container) { background-position: 58% center; }
+}
+.hero-water-card{
+padding: 20px;
+}
+.hero-water-card .water-drop {
+    width: calc(100% + 16px);
+    max-width: none;
+    font-size: 0;
+    margin: 0 -8px 8px;
+}
+
+.hero-water-card .water-drop img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+    object-fit: cover;
+}
+.hero-water-card > span {
+    margin-bottom: 4px;
+}
+
+.hero-water-card h2 {
+    margin: 2px 0 4px;
+    line-height: 1.2;
+}
+
+.hero-water-card p {
+    margin: 0;
+    line-height: 1.45;
+}
+
+.water-card-bottom {
+    margin-top: 10px;
 }

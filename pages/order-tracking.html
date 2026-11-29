@@ -22,6 +22,13 @@
             window.location.href = "login.html";
         }
 
+        // Escape text that customers typed before putting it into the page
+        function esc(value) {
+            return String(value ?? "").replace(/[&<>"']/g, ch => (
+                { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]
+            ));
+        }
+
         async function loadOrders() {
             try {
                 const response = await fetch(`${API}?route=my-orders`, {
@@ -45,11 +52,11 @@
 
                 container.innerHTML = orders.map(order => `
                     <article>
-                        <h2>${order.order_number}</h2>
+                        <h2>${esc(order.order_number)}</h2>
                         <p><strong>Status:</strong> ${order.status}</p>
                         <p><strong>Total:</strong> KSh ${order.total}</p>
                         <p><strong>Payment:</strong> ${order.payment_method} (${order.payment_status})</p>
-                        <p><strong>Delivery Address:</strong> ${order.address}</p>
+                        <p><strong>Delivery Address:</strong> ${esc(order.address)}</p>
                         <p><strong>Placed:</strong> ${order.created_at}</p>
                     </article>
                 `).join("");

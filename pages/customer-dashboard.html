@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AQUAR Fresh | Customer Dashboard</title>
+    <title>AQUAR Fresh| Customer Dashboard</title>
     <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -14,6 +14,8 @@
             <p id="welcome">Welcome!</p>
             <button onclick="logout()">Logout</button>
         </header>
+
+        <p><a href="order-tracking.html">My Orders</a></p>
 
         <h2>Available Products</h2>
         <div id="products">Loading products...</div>
@@ -26,7 +28,7 @@
     </main>
 
     <script>
-        const API = "../endpoints/database.php";
+        const API = "../API/index.php";
         const token = localStorage.getItem("aquarToken");
         const user = JSON.parse(localStorage.getItem("aquarUser") || "null");
 
@@ -37,7 +39,7 @@
             window.location.replace("login.html");
         } else {
             document.getElementById("welcome").textContent =
-                "Welcome, " + user.name + "!";
+                "Welcome, " + user.fullname + "!";
         }
 
         async function loadProducts() {

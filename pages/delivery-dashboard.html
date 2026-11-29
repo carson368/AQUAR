@@ -232,6 +232,13 @@ if (!token || !user || user.role !== "delivery") {
     window.location.href = "login.html";
 }
 
+// Escape text that customers typed before putting it into the page
+function esc(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => (
+        { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]
+    ));
+}
+
 async function loadOrders() {
     const container = document.getElementById("orders");
 
@@ -259,10 +266,10 @@ async function loadOrders() {
 
         container.innerHTML = orders.map(order => `
             <article class="delivery-card">
-                <h3>Order ${order.order_number}</h3>
-                <p><strong>Customer:</strong> ${order.customer_name}</p>
-                <p><strong>Phone:</strong> ${order.phone}</p>
-                <p><strong>Delivery address:</strong> ${order.address}</p>
+                <h3>Order ${esc(order.order_number)}</h3>
+                <p><strong>Customer:</strong> ${esc(order.customer_name)}</p>
+                <p><strong>Phone:</strong> ${esc(order.phone)}</p>
+                <p><strong>Delivery address:</strong> ${esc(order.address)}</p>
                 <p><strong>Amount:</strong> KSh ${Number(order.total).toLocaleString()}</p>
                 <p><strong>Payment:</strong> ${order.payment_method} (${order.payment_status})</p>
                 <p><strong>Status:</strong> ${order.status}</p>

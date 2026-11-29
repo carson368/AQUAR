@@ -23,14 +23,16 @@
     <option value="Cash">Cash on Delivery</option>
 </select>
 
-<label for="mpesaPhone">M-Pesa Phone Number</label>
-<input
-    type="tel"
-    id="mpesaPhone"
-    placeholder="e.g. 0712345678"
-   pattern="^(07|01)[0-9]{8}$"
-    required
->
+<div id="mpesaField">
+                <label for="mpesaPhone">M-Pesa Phone Number</label>
+                <input
+                    type="tel"
+                    id="mpesaPhone"
+                    placeholder="e.g. 0712345678"
+                    pattern="^(07|01)[0-9]{8}$"
+                    required
+                >
+            </div>
 
             <button type="submit">Place Order</button>
         </form>
@@ -60,6 +62,20 @@
             `;
         }
 
+        // Show the M-Pesa phone box only when M-Pesa is chosen
+        const paymentSelect = document.getElementById("paymentMethod");
+        const mpesaField = document.getElementById("mpesaField");
+        const mpesaInput = document.getElementById("mpesaPhone");
+
+        function togglePhoneField() {
+            const isMpesa = paymentSelect.value === "M-Pesa";
+            mpesaField.style.display = isMpesa ? "" : "none";
+            mpesaInput.required = isMpesa;
+            mpesaInput.disabled = !isMpesa;
+        }
+        paymentSelect.addEventListener("change", togglePhoneField);
+        togglePhoneField();
+
         document.getElementById("checkoutForm").addEventListener("submit", async (event) => {
             event.preventDefault();
 
@@ -82,7 +98,8 @@
                             quantity: item.quantity
                         })),
                         address: document.getElementById("address").value,
-                        payment_method: document.getElementById("paymentMethod").value
+                        payment_method: document.getElementById("paymentMethod").value,
+                        mpesa_phone: mpesaInput.value.trim()
                     })
                 });
 
@@ -105,15 +122,15 @@
                             headers: { "Authorization": `Bearer ${token}` }
                         }
                     );
-                    const paymentData = await paymentResponse.json();
+                    const paymentData = await paymentResponse.json().catch(() => ({}));
 
                     if (!paymentResponse.ok) {
-                        throw new Error(
-                            confirmation + ". M-Pesa was not initiated: " +
-                            (paymentData.message || "Please contact AQUAR support.")
-                        );
+                        // The order is already saved, so don't let the customer submit it twice
+                        confirmation += ". M-Pesa was not started: " +
+                            (paymentData.message || "Please contact AQUAR support.");
+                    } else {
+                        confirmation += ". " + (paymentData.message || "Check your phone for the M-Pesa prompt.");
                     }
-                    confirmation += ". " + (paymentData.message || "Check your phone for the M-Pesa prompt.");
                 }
 
                 message.textContent = confirmation;

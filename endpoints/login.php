@@ -18,7 +18,7 @@ $data = json_decode(file_get_contents("php://input"), true);
 // Extract login details (can be email or username)
 $identifier = trim($data['email'] ?? '');
 $password = $data['password'] ?? '';
-$role = $data['role'] ?? 'customer';
+$role = $data['role'] ?? '';
 
 // Prepared statement allows login using either email or fullname/username
 $sql = "SELECT id, fullname, email, password, role FROM users WHERE email = ?";

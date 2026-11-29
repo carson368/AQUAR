@@ -52,9 +52,16 @@
             window.location.replace("login.html");
         } else {
             document.getElementById("welcome").textContent =
-                "Welcome, " + user.name;
+                "Welcome, " + user.fullname;
             loadStats();
             loadOrders();
+        }
+
+        // Escape text that customers typed before putting it into the page
+        function esc(value) {
+            return String(value ?? "").replace(/[&<>"']/g, ch => (
+                { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]
+            ));
         }
 
         async function loadStats() {
@@ -113,10 +120,10 @@
 
                 container.innerHTML = orders.map(order => `
                     <article>
-                        <h3>${order.order_number}</h3>
-                        <p>Customer: ${order.customer_name}</p>
-                        <p>Phone: ${order.phone}</p>
-                        <p>Address: ${order.address}</p>
+                        <h3>${esc(order.order_number)}</h3>
+                        <p>Customer: ${esc(order.customer_name)}</p>
+                        <p>Phone: ${esc(order.phone)}</p>
+                        <p>Address: ${esc(order.address)}</p>
                         <p>Total: KSh ${Number(order.total).toLocaleString()}</p>
                         <p>Payment: ${order.payment_method} (${order.payment_status})</p>
                         <p>Current status: <strong>${order.status}</strong></p>
