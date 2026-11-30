@@ -1,12 +1,13 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AQUAR Fresh| Customer Dashboard</title>
     <link rel="stylesheet" href="../style.css">
 </head>
+
 <body>
     <main class="dashboard">
         <header>
@@ -74,6 +75,13 @@
                             </button>
                         </article>
                     `).join("");
+
+                // Product chosen with "Add to order" on the homepage
+                const pending = localStorage.getItem("aquarPendingProduct");
+                if (pending) {
+                    localStorage.removeItem("aquarPendingProduct");
+                    addToCart(Number(pending));
+                }
 
             } catch (error) {
                 document.getElementById("products").textContent =
@@ -147,6 +155,8 @@
         if (token && user) {
             loadProducts();
         }
+
     </script>
 </body>
+
 </html>
