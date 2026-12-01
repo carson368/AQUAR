@@ -10,6 +10,18 @@ const esc = (value) =>
 
 const BOTTLE_STYLES = ["large", "", "small"]; // look of the mini bottle on each card
 
+// Only accept plain relative paths such as assets/products/refill-20l.jpg
+function photoPath(path) {
+  return /^[\w\-./]+$/.test(path || "") && !String(path).includes("..") ? path : "";
+}
+
+// Real photo when the product has one, otherwise the drawn bottle
+function productVisual(p, i) {
+  const src = photoPath(p.image);
+  if (!src) return `<div class="mini-bottle ${BOTTLE_STYLES[i] ?? ""}"></div>`;
+  return `<img class="product-photo" src="${esc(src)}" alt="${esc(p.name)} ${esc(p.size)}" loading="lazy">`;
+}
+
 // Go to the dashboard (it asks for login first if needed).
 // If a product was chosen, remember it so the dashboard can add it to the cart.
 function goOrder(productId) {
@@ -26,7 +38,7 @@ function renderProducts(products) {
       <article class="product-card">
         <div class="product-visual">
           <span class="product-tag">${esc(p.tag)}</span>
-          <div class="mini-bottle ${BOTTLE_STYLES[i] ?? ""}"></div>
+          ${productVisual(p, i)}
         </div>
         <div class="product-info">
           <div>
@@ -42,6 +54,15 @@ function renderProducts(products) {
       </article>`
     )
     .join("");
+
+  // If a photo file is missing, show the drawn bottle instead of a broken image
+  $("#productGrid").querySelectorAll(".product-photo").forEach((img) => {
+    img.addEventListener("error", () => {
+      const fallback = document.createElement("div");
+      fallback.className = "mini-bottle";
+      img.replaceWith(fallback);
+    });
+  });
 }
 
 async function loadProducts() {
@@ -57,7 +78,7 @@ async function loadProducts() {
       grid.innerHTML = "<p>No products are available right now. Please check back soon.</p>";
       return;
     }
-    renderProducts(products);
+    renderProducts(products.slice(0,3));
   } catch (error) {
     console.error("AQUAR products error:", error);
     grid.innerHTML = "<p>We couldn't load our water options. Please refresh the page.</p>";

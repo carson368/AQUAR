@@ -7,194 +7,22 @@
     <title>AQUAR Fresh | Admin Dashboard</title>
     <link rel="stylesheet" href="../style.css">
 
-    <style>
-
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            background: #f2f7f7;
-            color: #183b40;
-            font-family: 'DM Sans', sans-serif;
-        }
-
-        .dashboard {
-            max-width: 1250px;
-            margin: auto;
-            padding: 40px 5%;
-        }
-
-        .delivery-header {
-            background: linear-gradient(120deg, #073b4c, #087f78);
-            color: white;
-            padding: 35px;
-            border-radius: 22px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 20px;
-            margin-bottom: 35px;
-            box-shadow: 0 15px 35px rgba(7,59,76,.15);
-        }
-
-        .delivery-header h1 {
-            font-family: 'Manrope', sans-serif;
-            font-size: 30px;
-            margin: 0 0 8px;
-        }
-
-        .delivery-header p {
-            color: #c1e4df;
-            margin: 0;
-        }
-
-        .delivery-header button {
-            background: white;
-            color: #073b4c;
-            border: none;
-            border-radius: 10px;
-            padding: 12px 22px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .delivery-summary {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 22px;
-            margin-bottom: 45px;
-        }
-
-        .stat-card {
-            background: white;
-            border: 1px solid #e4eeee;
-            border-radius: 18px;
-            padding: 27px;
-            box-shadow: 0 8px 25px rgba(7,59,76,.04);
-        }
-
-        .stat-card span {
-            color: #71888b;
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        .stat-card h2 {
-            font-family: 'Manrope', sans-serif;
-            font-size: 34px;
-            color: #087f78;
-            margin: 12px 0 0;
-        }
-
-        .dashboard > h2 {
-            font-family: 'Manrope', sans-serif;
-            font-size: 25px;
-            margin-bottom: 22px;
-        }
-
-        #orders {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 20px;
-        }
-
-        .delivery-card {
-            background: white;
-            border: 1px solid #e1ebeb;
-            border-radius: 19px;
-            padding: 26px;
-            margin: 0;
-            box-shadow: 0 8px 25px rgba(7,59,76,.04);
-            transition: transform .2s, box-shadow .2s;
-        }
-
-        .delivery-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 15px 30px rgba(7,59,76,.09);
-        }
-
-        .delivery-card h3 {
-            color: #073b4c;
-            font-family: 'Manrope', sans-serif;
-            font-size: 19px;
-            margin: 0 0 20px;
-        }
-
-        .delivery-card p {
-            font-size: 14px;
-            line-height: 1.7;
-            color: #637b7e;
-            margin: 10px 0;
-            overflow-wrap: anywhere;
-        }
-
-        .delivery-card strong {
-            color: #24494d;
-        }
-
-        .delivery-card select {
-            width: 100%;
-            padding: 13px;
-            border: 1px solid #d8e6e5;
-            border-radius: 10px;
-            background: #f8fbfb;
-            margin: 17px 0 12px;
-            color: #24494d;
-            font-size: 14px;
-        }
-
-        .delivery-card button {
-            width: 100%;
-            padding: 14px;
-            border: none;
-            border-radius: 10px;
-            background: #087f78;
-            color: white;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background .2s;
-        }
-
-        .delivery-card button:hover {
-            background: #065e59;
-        }
-
-        .delivery-message {
-            color: #087f78;
-            font-weight: 600;
-            margin-bottom: 20px;
-        }
-
-        @media(max-width: 750px) {
-            .delivery-summary,
-            #orders {
-                grid-template-columns: 1fr;
-            }
-
-            .delivery-header {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
-            .delivery-header h1 {
-                font-size: 24px;
-            }
-
-            .dashboard {
-                padding: 22px 5%;
-            }
-        }
-    </style>
 </head>
 <body>
     <main class="dashboard">
         <header>
-            <h1>AQUAR Administration</h1> |
-            <p id="welcome">Administrator</p> |
-            <span>Manage orders and view business statistics</span>
+            <div class="header-left">
+                <div class="brand">
+                    <span class="brand-icon">
+                        <img src="../assets/aquar-water-logo.png" alt="Aquar Logo">
+                    </span>
+                    <h1>AQUAR Fresh</h1>
+                </div>
+                <p class="header-subtitle">
+                    <span id="welcome">Welcome!</span>
+                    <span class="header-info">• Manage orders and view business statistics</span>
+                </p>
+            </div>
 
             <button onclick="logout()">Logout</button>
         </header>

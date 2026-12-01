@@ -1676,7 +1676,7 @@ body:has(.dashboard) {
     align-items: center;
     gap: 10px;
     color: #073e46;
-    font-family: 'Nunito', sans-serif;
+    font-family: 'Manrope', sans-serif;
     font-size: 20px;
     font-weight: 800;
     text-decoration: none;
@@ -1700,6 +1700,7 @@ body:has(.dashboard) {
     height: 100%;
     object-fit: cover;
 }
+
 .brand-light {
     color: #0caaa1;
     margin-left: 4px;
@@ -2322,6 +2323,32 @@ body:has(.dashboard) {
     font-weight: 700;
 }
 
+.header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.header-subtitle {
+    margin: 6px 0 0;
+    color: #c1e4df;
+    font-size: 15px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.header-subtitle #welcome {
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.header-info {
+    color: #c1e4df;
+    font-weight: 400;
+}
+
 .product-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -2751,4 +2778,38 @@ body {
     .dashboard {
         padding: 22px 5%;
     }
+}
+/* ---------- Product photos (append to the end of style.css) ---------- */
+
+/* Homepage "Our Water" cards */
+.product-visual {
+    height: auto;
+    aspect-ratio: 16 / 9;          /* any 16:9 image fits exactly, at every screen width */
+}
+
+.product-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;             /* fills the box; use "contain" for transparent cut-out PNGs */
+    object-position: center;
+    display: block;
+}
+
+.product-tag {
+    z-index: 2;                    /* keep the "EVERYDAY" label on top of the photo */
+}
+
+/* Customer dashboard catalogue */
+#products article .catalog-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;          /* same shape as the homepage cards */
+    object-fit: cover;
+    object-position: center;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    background: linear-gradient(145deg, #e8f7f3, #f4fbfa);
 }

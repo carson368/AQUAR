@@ -157,7 +157,7 @@ if (!is_array($body)) $body = [];
 
 // ---- GET products (public)
 if ($method === 'GET' && $route === 'products') {
-    $res = $conn->query("SELECT id, name, size_label AS size, description, tag, price
+    $res = $conn->query("SELECT id, name, size_label AS size, description, tag, price, image
                            FROM products WHERE is_active = 1 ORDER BY id");
     if (!$res) fail(500, "Could not load products.");
     $rows = $res->fetch_all(MYSQLI_ASSOC);

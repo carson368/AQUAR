@@ -194,9 +194,17 @@ body {
 <main class="dashboard">
 
     <header class="delivery-header">
-        <div>
-            <h1>AQUAR Delivery Centre</h1>
-            <p>Manage and complete customer deliveries.</p>
+        <div class="header-left">
+            <div class="brand">
+                <span class="brand-icon">
+                    <img src="../assets/aquar-water-logo.png" alt="Aquar Logo">
+                </span>
+                <h1>AQUAR Fresh</h1>
+            </div>
+            <p class="header-subtitle">
+                <span id="welcome">Welcome!</span>
+                <span class="header-info"> •  Manage and complete customer deliveries</span>
+            </p>
         </div>
         <button onclick="logout()">Logout</button>
     </header>
@@ -230,6 +238,10 @@ const user = JSON.parse(localStorage.getItem("aquarUser") || "null");
 if (!token || !user || user.role !== "delivery") {
     alert("Delivery staff access required.");
     window.location.href = "login.html";
+} else {
+    document.getElementById("welcome").textContent =
+        "Welcome, " + user.fullname + " 👋";
+    loadOrders();
 }
 
 // Escape text that customers typed before putting it into the page

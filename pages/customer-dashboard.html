@@ -9,154 +9,177 @@
 </head>
 
 <body>
-    <main class="dashboard">
-        <header>
-            <h1>AQUAR Fresh</h1>
-            <p id="welcome">Welcome!</p>
-            <button onclick="logout()">Logout</button>
-        </header>
+<main class="dashboard">
+    <header>
+        <div class="header-left">
+            <div class="brand">
+                    <span class="brand-icon">
+                        <img src="../assets/aquar-water-logo.png" alt="Aquar Logo">
+                    </span>
+                <h1>AQUAR Fresh</h1>
+            </div>
+            <p class="header-subtitle">
+                <span id="welcome">Welcome!</span>
+                <span class="header-info">• Order fresh water and track your orders</span>
+            </p>
+        </div>
+        <button onclick="logout()">Logout</button>
+    </header>
 
-        <p><a href="order-tracking.html">My Orders</a></p>
+    <p><a href="order-tracking.html">My Orders</a></p>
 
-        <h2>Available Products</h2>
-        <div id="products">Loading products...</div>
+    <h2>All Available Products</h2>
+    <div id="products">Loading products...</div>
 
-        <h2>Your Cart</h2>
-        <div id="cart">Your cart is empty.</div>
-        <h3 id="total">Total: KSh 0</h3>
-        <button onclick="checkout()">Proceed to Checkout</button>
-        <p id="message"></p>
-    </main>
+    <h2>Your Cart</h2>
+    <div id="cart">Your cart is empty.</div>
+    <h3 id="total">Total: KSh 0</h3>
+    <button onclick="checkout()">Proceed to Checkout</button>
+    <p id="message"></p>
+</main>
 
-    <script>
-        const API = "../API/index.php";
-        const token = localStorage.getItem("aquarToken");
-        const user = JSON.parse(localStorage.getItem("aquarUser") || "null");
+<script>
+    const API = "../API/index.php";
+    const token = localStorage.getItem("aquarToken");
+    const user = JSON.parse(localStorage.getItem("aquarUser") || "null");
 
-        let products = [];
-        let cart = [];
+    let products = [];
+    let cart = [];
 
-        if (!token || !user) {
-            window.location.replace("login.html");
-        } else {
-            document.getElementById("welcome").textContent =
-                "Welcome, " + user.fullname + "👋";
-        }
+    if (!token || !user) {
+        window.location.replace("login.html");
+    } else {
+        document.getElementById("welcome").textContent =
+            "Welcome, " + user.fullname + " 👋";
+    }
 
-        async function loadProducts() {
-            try {
-                const response = await fetch(`${API}?route=products`, {
-                    headers: {
-                        "Authorization": `Bearer ${token}`
-                    }
-                });
+    // Only accept plain relative paths such as assets/products/refill-20l.jpg
+    function photoPath(path) {
+        return /^[\w\-./]+$/.test(path || "") && !String(path).includes("..") ? path : "";
+    }
 
-                const data = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(data.message || "Could not load products.");
+    async function loadProducts() {
+        try {
+            const response = await fetch(`${API}?route=products`, {
+                headers: {
+                    "Authorization": `Bearer ${token}`
                 }
+            });
 
-                products = data;
+            const data = await response.json();
 
-                if (products.length === 0) {
-                    document.getElementById("products").textContent =
-                        "No products available yet.";
-                    return;
-                }
+            if (!response.ok) {
+                throw new Error(data.message || "Could not load products.");
+            }
 
-                document.getElementById("products").innerHTML =
-                    products.map(product => `
-                        <article>
-                            <h3>${product.name} - ${product.size}</h3>
-                            <p>KSh ${Number(product.price).toLocaleString()}</p>
-                            <button onclick="addToCart(${product.id})">
-                                Add to Cart
-                            </button>
-                        </article>
-                    `).join("");
+            products = data;
 
-                // Product chosen with "Add to order" on the homepage
-                const pending = localStorage.getItem("aquarPendingProduct");
-                if (pending) {
-                    localStorage.removeItem("aquarPendingProduct");
-                    addToCart(Number(pending));
-                }
-
-            } catch (error) {
+            if (products.length === 0) {
                 document.getElementById("products").textContent =
-                    error.message;
-            }
-        }
-
-        function addToCart(productId) {
-            const product = products.find(item => Number(item.id) === Number(productId));
-            if (!product) return;
-
-            const existing = cart.find(item => item.product_id === productId);
-
-            if (existing) {
-                existing.quantity++;
-            } else {
-                cart.push({
-                    product_id: product.id,
-                    name: product.name + " - " + product.size,
-                    price: Number(product.price),
-                    quantity: 1
-                });
-            }
-
-            renderCart();
-        }
-
-        function renderCart() {
-            const cartElement = document.getElementById("cart");
-
-            if (cart.length === 0) {
-                cartElement.textContent = "Your cart is empty.";
-            } else {
-                cartElement.innerHTML = cart.map((item, index) => `
-                    <p>
-                        ${item.name} × ${item.quantity}
-                        <button onclick="removeItem(${index})">Remove</button>
-                    </p>
-                `).join("");
-            }
-
-            const total = cart.reduce(
-                (sum, item) => sum + item.price * item.quantity, 0
-            );
-
-            document.getElementById("total").textContent =
-                "Total: KSh " + total.toLocaleString();
-        }
-
-        function removeItem(index) {
-            cart.splice(index, 1);
-            renderCart();
-        }
-
-        function checkout() {
-            if (cart.length === 0) {
-                alert("Please add a product first.");
+                    "No products available yet.";
                 return;
             }
 
-            sessionStorage.setItem("aquarCheckoutCart", JSON.stringify(cart));
-            window.location.href = "checkout.html";
+            document.getElementById("products").innerHTML =
+                products.map(product => `
+                    <article>
+                        ${photoPath(product.image)
+                            ? `<img class="catalog-photo" src="../${photoPath(product.image)}" alt="${product.name} ${product.size}" loading="lazy">`
+                            : ""}
+                        <h3>${product.name} - ${product.size}</h3>
+                        <p>KSh ${Number(product.price).toLocaleString()}</p>
+                        <button onclick="addToCart(${product.id})">
+                            Add to Cart
+                        </button>
+                    </article>
+                `).join("");
+
+            // If a photo file is missing, just leave it out
+            document.querySelectorAll("#products .catalog-photo").forEach(img => {
+                img.addEventListener("error", () => img.remove());
+            });
+
+            // Product chosen with "Add to order" on the homepage
+            const pending = localStorage.getItem("aquarPendingProduct");
+            if (pending) {
+                localStorage.removeItem("aquarPendingProduct");
+                addToCart(Number(pending));
+            }
+
+        } catch (error) {
+            document.getElementById("products").textContent =
+                error.message;
+        }
+    }
+
+    function addToCart(productId) {
+        const product = products.find(item => Number(item.id) === Number(productId));
+        if (!product) return;
+
+        const existing = cart.find(item => item.product_id === productId);
+
+        if (existing) {
+            existing.quantity++;
+        } else {
+            cart.push({
+                product_id: product.id,
+                name: product.name + " - " + product.size,
+                price: Number(product.price),
+                quantity: 1
+            });
         }
 
-        function logout() {
-            localStorage.removeItem("aquarToken");
-            localStorage.removeItem("aquarUser");
-            window.location.replace("login.html");
+        renderCart();
+    }
+
+    function renderCart() {
+        const cartElement = document.getElementById("cart");
+
+        if (cart.length === 0) {
+            cartElement.textContent = "Your cart is empty.";
+        } else {
+            cartElement.innerHTML = cart.map((item, index) => `
+                <p>
+                    ${item.name} × ${item.quantity}
+                    <button onclick="removeItem(${index})">Remove</button>
+                </p>
+            `).join("");
         }
 
-        if (token && user) {
-            loadProducts();
+        const total = cart.reduce(
+            (sum, item) => sum + item.price * item.quantity, 0
+        );
+
+        document.getElementById("total").textContent =
+            "Total: KSh " + total.toLocaleString();
+    }
+
+    function removeItem(index) {
+        cart.splice(index, 1);
+        renderCart();
+    }
+
+    function checkout() {
+        if (cart.length === 0) {
+            alert("Please add a product first.");
+            return;
         }
 
-    </script>
+        sessionStorage.setItem("aquarCheckoutCart", JSON.stringify(cart));
+        window.location.href = "checkout.html";
+    }
+
+    function logout() {
+        localStorage.removeItem("aquarToken");
+        localStorage.removeItem("aquarUser");
+        window.location.replace("login.html");
+    }
+
+    if (token && user) {
+        loadProducts();
+    }
+
+</script>
 </body>
 
 </html>
