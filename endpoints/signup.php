@@ -15,14 +15,14 @@ require_once "database.php"; // imports database connection file
 // Receive JSON data
 $data = json_decode(file_get_contents("php://input"), true);
 
-// Extract registration details (accept fullname or username)
-$fullname = trim($data['full_name'] ?? $data['username'] ?? '');
+// Extract registration details
+$fullname = trim($data['name'] ?? $data['full_name'] ?? $data['fullname'] ?? $data['username'] ?? '');
 $email = trim($data['email'] ?? '');
-$number = $data['number'] ?? '';
+$number = trim($data['phone'] ?? $data['number'] ?? '');
 $password = $data['password'] ?? '';
 
 // Validate fields
-if ( empty($email) || empty($password)) {
+if (empty($fullname) || empty($email) || empty($password)) {
     echo json_encode([
         "code" => 0,
         "success" => false,
