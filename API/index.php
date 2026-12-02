@@ -261,18 +261,102 @@ if ($method === 'GET' && $route === 'my-orders') {
 }
 
 // ---- POST mpesa/stkpush/{order_number}
+// ---- POST mpesa/stkpush/{order_number}
+
+// ---- POST mpesa/stkpush/{order_number}
 if ($method === 'POST' && preg_match('#^mpesa/stkpush/([A-Za-z0-9-]+)$#', $route, $m)) {
+
     $user = authenticate($conn);
 
-    $stmt = $conn->prepare("SELECT id FROM orders WHERE order_number = ? AND user_id = ?");
+    // Find the customer's order
+    $stmt = $conn->prepare(
+        "SELECT id, total FROM orders WHERE order_number = ? AND user_id = ? AND payment_method = 'mpesa'"
+    );
     $stmt->bind_param("si", $m[1], $user['id']);
     $stmt->execute();
-    $found = $stmt->get_result()->fetch_assoc();
+    $order = $stmt->get_result()->fetch_assoc();
     $stmt->close();
-    if (!$found) fail(404, "Order not found.");
 
-    // Live M-Pesa (Safaricom Daraja) is a separate step. The order itself is already saved.
-    fail(501, "M-Pesa payment is not connected yet. Your order is saved, so please pay by cash on delivery or contact AQUAR support.");
+    if (!$order) {
+        fail(404, "M-Pesa order not found.");
+    }
+
+    // Find the pending M-Pesa payment
+    $stmt = $conn->prepare(
+        "SELECT id, mpesa_phone, amount, status FROM payments
+         WHERE order_id = ? AND method = 'mpesa'
+         ORDER BY id DESC LIMIT 1"
+    );
+    $stmt->bind_param("i", $order['id']);
+    $stmt->execute();
+    $payment = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+
+    if (!$payment) {
+        fail(404, "Payment record not found.");
+    }
+
+    if ($payment['status'] === 'success') {
+        fail(409, "This order has already been paid.");
+    }
+
+    if (empty($payment['mpesa_phone'])) {
+        fail(400, "M-Pesa phone number is missing.");
+    }
+
+    if ((float)$payment['amount'] <= 0) {
+        fail(400, "Invalid payment amount.");
+    }
+
+    // Load the M-Pesa functions
+    require_once __DIR__ . '/../endpoints/mpesa.php';
+
+    try {
+
+        // Send STK Push to the customer's phone
+        $result = sendMpesaSTKPush(
+            $payment['mpesa_phone'],
+            $payment['amount'],
+            $m[1]
+        );
+
+        // Check Safaricom's response
+        if (!isset($result['ResponseCode']) || (string)$result['ResponseCode'] !== '0') {
+            fail(502, $result['errorMessage'] ?? "Safaricom could not initiate the payment.");
+        }
+
+        $checkoutId = $result['CheckoutRequestID'] ?? '';
+        $merchantId = $result['MerchantRequestID'] ?? '';
+
+        if ($checkoutId === '' || $merchantId === '') {
+            fail(502, "Safaricom returned incomplete payment details.");
+        }
+
+        // Save the Safaricom request references
+        $stmt = $conn->prepare(
+            "UPDATE payments
+             SET checkout_request_id = ?, merchant_request_id = ?
+             WHERE id = ?"
+        );
+
+        $stmt->bind_param("ssi", $checkoutId, $merchantId, $payment['id']);
+        $stmt->execute();
+        $stmt->close();
+
+        // Respond to the frontend
+        http_response_code(200);
+        echo json_encode([
+            "success" => true,
+            "message" => "M-Pesa STK Push sent. Please enter your M-Pesa PIN on your phone.",
+            "order_number" => $m[1],
+            "checkout_request_id" => $checkoutId
+        ]);
+        exit;
+
+    } catch (Throwable $e) {
+        error_log("M-Pesa STK Push error: " . $e->getMessage());
+        fail(500, "Unable to initiate M-Pesa payment. Please try again.");
+    }
 }
 
 // ---- admin/*

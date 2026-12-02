@@ -116,7 +116,7 @@
         const product = products.find(item => Number(item.id) === Number(productId));
         if (!product) return;
 
-        const existing = cart.find(item => item.product_id === productId);
+        const existing = cart.find(item => Number(item.product_id) === Number(productId));
 
         if (existing) {
             existing.quantity++;
@@ -125,6 +125,7 @@
                 product_id: product.id,
                 name: product.name + " - " + product.size,
                 price: Number(product.price),
+                image: photoPath(product.image),
                 quantity: 1
             });
         }
@@ -140,8 +141,13 @@
         } else {
             cartElement.innerHTML = cart.map((item, index) => `
                 <p>
-                    ${item.name} × ${item.quantity}
-                    <button onclick="removeItem(${index})">Remove</button>
+                    <span>${item.name} × ${item.quantity}</span>
+                    <span class="cart-actions">
+                        ${item.quantity > 1
+                            ? `<button onclick="removeItem(${index})">Remove 1</button>
+                               <button onclick="removeItem(${index}, true)">Remove All</button>`
+                            : `<button onclick="removeItem(${index})">Remove</button>`}
+                    </span>
                 </p>
             `).join("");
         }
@@ -154,8 +160,15 @@
             "Total: KSh " + total.toLocaleString();
     }
 
-    function removeItem(index) {
-        cart.splice(index, 1);
+    function removeItem(index, removeAll = false) {
+        const item = cart[index];
+        if (!item) return;
+
+        if (!removeAll && item.quantity > 1) {
+            item.quantity--;
+        } else {
+            cart.splice(index, 1);
+        }
         renderCart();
     }
 

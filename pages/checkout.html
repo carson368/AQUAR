@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,142 +7,225 @@
     <link rel="stylesheet" href="../style.css">
 </head>
 <body>
-    <main class="dashboard">
-        <h1>Complete Your Order</h1>
+<main class="dashboard">
+    <h1>Complete Your Order</h1>
 
-        <div id="orderSummary"></div>
+    <div class="checkout-layout">
+        <div class="checkout-main">
+            <div id="orderSummary"></div>
 
-        <form id="checkoutForm">
-            <label>Delivery Address</label>
-            <textarea id="address" required placeholder="Enter your full delivery address"></textarea>
+            <form id="checkoutForm">
+                <label>Delivery Address</label>
+                <textarea id="address" required placeholder="Enter your full delivery address"></textarea>
 
-           <label>Payment Method</label>
-<select id="paymentMethod" required>
-    <option value="M-Pesa">M-Pesa</option>
-    <option value="Cash">Cash on Delivery</option>
-</select>
+                <label>Payment Method</label>
+                <select id="paymentMethod" required>
+                    <option value="M-Pesa">M-Pesa</option>
+                    <option value="Cash">Cash on Delivery</option>
+                </select>
 
-<div id="mpesaField">
-                <label for="mpesaPhone">M-Pesa Phone Number</label>
-                <input
-                    type="tel"
-                    id="mpesaPhone"
-                    placeholder="e.g. 0712345678"
-                    pattern="^(07|01)[0-9]{8}$"
-                    required
-                >
+                <div id="mpesaField">
+                    <label for="mpesaPhone">M-Pesa Phone Number</label>
+                    <input
+                            type="tel"
+                            id="mpesaPhone"
+                            placeholder="e.g. 0712345678"
+                            pattern="^(07|01)[0-9]{8}$"
+                            required
+                    >
+                </div>
+
+                <button type="submit">Place Order</button>
+            </form>
+
+            <p id="message"></p>
+        </div>
+
+        <aside id="checkoutPreview" class="checkout-preview" aria-label="Selected product images"></aside>
+    </div>
+</main>
+
+<script>
+    const API = "../API/index.php";
+    const token = localStorage.getItem("aquarToken");
+    const cart = JSON.parse(sessionStorage.getItem("aquarCheckoutCart") || "[]");
+
+    const esc = (value) =>
+        String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[ch]));
+
+    function photoPath(path) {
+        return /^[\w\-./]+$/.test(path || "") && !String(path).includes("..") ? path : "";
+    }
+
+    function renderProductPreview(items) {
+        const preview = document.getElementById("checkoutPreview");
+        if (!items.length) {
+            preview.style.display = "none";
+            return;
+        }
+
+        preview.style.display = "";
+        const isSingle = items.length === 1;
+        preview.innerHTML = `
+            <h2>${isSingle ? "Selected Product" : "Selected Products"}</h2>
+            <div class="checkout-preview-grid ${isSingle ? "is-single" : ""}">
+                ${items.map(item => {
+                    const src = photoPath(item.image);
+                    return `
+                        <article class="checkout-preview-card">
+                            <div class="checkout-preview-media">
+                                ${src
+                                    ? `<img src="../${esc(src)}" alt="${esc(item.name)}" loading="lazy">`
+                                    : `<div class="mini-bottle"></div>`}
+                            </div>
+                            <div class="checkout-preview-caption">
+                                <strong>${esc(item.name)}</strong>
+                                <span>× ${Number(item.quantity)}</span>
+                            </div>
+                        </article>
+                    `;
+                }).join("")}
             </div>
+        `;
 
-            <button type="submit">Place Order</button>
-        </form>
+        preview.querySelectorAll("img").forEach(img => {
+            img.addEventListener("error", () => {
+                const fallback = document.createElement("div");
+                fallback.className = "mini-bottle";
+                img.replaceWith(fallback);
+            });
+        });
+    }
 
-        <p id="message"></p>
-    </main>
-
-    <script>
-        const API = "../API/index.php";
-        const token = localStorage.getItem("aquarToken");
-        const cart = JSON.parse(sessionStorage.getItem("aquarCheckoutCart") || "[]");
-
-        if (!token) {
-            window.location.href = "login.html";
-        }
-
-        if (cart.length === 0) {
-            document.getElementById("orderSummary").textContent = "Your cart is empty.";
-            document.getElementById("checkoutForm").style.display = "none";
-        } else {
-            const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-
-            document.getElementById("orderSummary").innerHTML = `
-                <h2>Order Summary</h2>
-                ${cart.map(item => `<p>${item.name} × ${item.quantity}</p>`).join("")}
-                <h3>Total: KSh ${total}</h3>
-            `;
-        }
-
-        // Show the M-Pesa phone box only when M-Pesa is chosen
-        const paymentSelect = document.getElementById("paymentMethod");
-        const mpesaField = document.getElementById("mpesaField");
-        const mpesaInput = document.getElementById("mpesaPhone");
-
-        function togglePhoneField() {
-            const isMpesa = paymentSelect.value === "M-Pesa";
-            mpesaField.style.display = isMpesa ? "" : "none";
-            mpesaInput.required = isMpesa;
-            mpesaInput.disabled = !isMpesa;
-        }
-        paymentSelect.addEventListener("change", togglePhoneField);
-        togglePhoneField();
-
-        document.getElementById("checkoutForm").addEventListener("submit", async (event) => {
-            event.preventDefault();
-
-            const message = document.getElementById("message");
-            const button = event.target.querySelector("button");
-
-            button.disabled = true;
-            message.textContent = "Submitting your order...";
-
-            try {
-                const response = await fetch(`${API}?route=orders`, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Authorization": `Bearer ${token}`
-                    },
-                    body: JSON.stringify({
-                        items: cart.map(item => ({
-                            product_id: item.product_id,
-                            quantity: item.quantity
-                        })),
-                        address: document.getElementById("address").value,
-                        payment_method: document.getElementById("paymentMethod").value,
-                        mpesa_phone: mpesaInput.value.trim()
-                    })
-                });
-
-                const data = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(data.message || "Order could not be placed.");
-                }
-
-                sessionStorage.removeItem("aquarCheckoutCart");
-                localStorage.setItem("aquarLastOrderNumber", data.order_number);
-
-                let confirmation = "Order placed! Your order number is " + data.order_number;
-
-                if (document.getElementById("paymentMethod").value === "M-Pesa") {
-                    const paymentResponse = await fetch(
-                        `${API}?route=mpesa/stkpush/${encodeURIComponent(data.order_number)}`,
-                        {
-                            method: "POST",
-                            headers: { "Authorization": `Bearer ${token}` }
-                        }
-                    );
-                    const paymentData = await paymentResponse.json().catch(() => ({}));
-
-                    if (!paymentResponse.ok) {
-                        // The order is already saved, so don't let the customer submit it twice
-                        confirmation += ". M-Pesa was not started: " +
-                            (paymentData.message || "Please contact AQUAR support.");
-                    } else {
-                        confirmation += ". " + (paymentData.message || "Check your phone for the M-Pesa prompt.");
+    async function fillMissingImages(items) {
+        if (!items.some(item => !photoPath(item.image))) return;
+        try {
+            const response = await fetch(`${API}?route=products`);
+            if (!response.ok) return;
+            const products = await response.json();
+            const byId = new Map(products.map(p => [Number(p.id), photoPath(p.image)]));
+            let updated = false;
+            items.forEach(item => {
+                if (!photoPath(item.image)) {
+                    const img = byId.get(Number(item.product_id));
+                    if (img) {
+                        item.image = img;
+                        updated = true;
                     }
                 }
-
-                message.textContent = confirmation;
-
-                setTimeout(() => {
-                    window.location.href = "order-tracking.html";
-                }, 2500);
-
-            } catch (error) {
-                message.textContent = error.message;
-                button.disabled = false;
+            });
+            if (updated) {
+                renderProductPreview(items);
             }
-        });
-    </script>
+        } catch {
+            // Keep fallback visuals if products cannot be fetched
+        }
+    }
+
+    if (!token) {
+        window.location.href = "login.html";
+    }
+
+    if (cart.length === 0) {
+        document.getElementById("orderSummary").textContent = "Your cart is empty.";
+        document.getElementById("checkoutForm").style.display = "none";
+        renderProductPreview([]);
+    } else {
+        const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+        document.getElementById("orderSummary").innerHTML = `
+            <h2>Order Summary</h2>
+            ${cart.map(item => `<p>${esc(item.name)} × ${Number(item.quantity)}</p>`).join("")}
+            <h3>Total: KSh ${total}</h3>
+        `;
+        renderProductPreview(cart);
+        fillMissingImages(cart);
+    }
+
+    // Show the M-Pesa phone box only when M-Pesa is chosen
+    const paymentSelect = document.getElementById("paymentMethod");
+    const mpesaField = document.getElementById("mpesaField");
+    const mpesaInput = document.getElementById("mpesaPhone");
+
+    function togglePhoneField() {
+        const isMpesa = paymentSelect.value === "M-Pesa";
+        mpesaField.style.display = isMpesa ? "" : "none";
+        mpesaInput.required = isMpesa;
+        mpesaInput.disabled = !isMpesa;
+    }
+    paymentSelect.addEventListener("change", togglePhoneField);
+    togglePhoneField();
+
+    document.getElementById("checkoutForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const message = document.getElementById("message");
+        const button = event.target.querySelector("button");
+
+        button.disabled = true;
+        message.textContent = "Submitting your order...";
+
+        try {
+            const response = await fetch(`${API}?route=orders`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    items: cart.map(item => ({
+                        product_id: item.product_id,
+                        quantity: item.quantity
+                    })),
+                    address: document.getElementById("address").value,
+                    payment_method: document.getElementById("paymentMethod").value,
+                    mpesa_phone: mpesaInput.value.trim()
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Order could not be placed.");
+            }
+
+            sessionStorage.removeItem("aquarCheckoutCart");
+            localStorage.setItem("aquarLastOrderNumber", data.order_number);
+
+            let confirmation = "Order placed! Your order number is " + data.order_number;
+
+            if (document.getElementById("paymentMethod").value === "M-Pesa") {
+                const paymentResponse = await fetch(
+                    `${API}?route=mpesa/stkpush/${encodeURIComponent(data.order_number)}`,
+                    {
+                        method: "POST",
+                        headers: { "Authorization": `Bearer ${token}` }
+                    }
+                );
+                const paymentData = await paymentResponse.json().catch(() => ({}));
+
+                if (!paymentResponse.ok) {
+                    // The order is already saved, so don't let the customer submit it twice
+                    confirmation += ". M-Pesa was not started: " +
+                        (paymentData.message || "Please contact AQUAR support.");
+                } else {
+                    confirmation += ". " + (paymentData.message || "Check your phone for the M-Pesa prompt.");
+                }
+            }
+
+            message.textContent = confirmation;
+
+            setTimeout(() => {
+                window.location.href = "order-tracking.html";
+            }, 2500);
+
+        } catch (error) {
+            message.textContent = error.message;
+            button.disabled = false;
+        }
+    });
+</script>
 </body>
 </html>

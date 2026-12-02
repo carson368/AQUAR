@@ -1591,6 +1591,12 @@ body:has(.dashboard) {
     padding: 9px 13px;
 }
 
+#cart .cart-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
 .dashboard form {
     display: flex;
     flex-direction: column;
@@ -2812,4 +2818,95 @@ body {
     border-radius: 12px;
     margin-bottom: 16px;
     background: linear-gradient(145deg, #e8f7f3, #f4fbfa);
+}
+
+/* Checkout product preview */
+.checkout-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+    gap: 36px;
+    align-items: start;
+}
+
+.checkout-main {
+    min-width: 0;
+}
+
+.checkout-preview {
+    background: #f6fbfa;
+    border: 1px solid #e1eeee;
+    border-radius: 18px;
+    padding: 24px;
+}
+
+.checkout-preview h2 {
+    margin: 0 0 18px;
+    font-size: 20px;
+}
+
+.checkout-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.checkout-preview-grid.is-single {
+    grid-template-columns: 1fr;
+}
+
+.checkout-preview-card {
+    background: #ffffff;
+    border: 1px solid #e3eeee;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 8px 22px rgba(7, 59, 76, 0.05);
+}
+
+.checkout-preview-media {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: linear-gradient(145deg, #e8f7f3, #f4fbfa);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+}
+
+.checkout-preview-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+
+.checkout-preview-caption {
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.checkout-preview-caption strong {
+    font-size: 14px;
+    color: #073b4c;
+}
+
+.checkout-preview-caption span {
+    font-size: 13px;
+    font-weight: 700;
+    color: #087f78;
+    white-space: nowrap;
+}
+
+@media (max-width: 850px) {
+    .checkout-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 520px) {
+    .checkout-preview-grid {
+        grid-template-columns: 1fr;
+    }
 }

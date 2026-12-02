@@ -79,14 +79,16 @@ CREATE TABLE IF NOT EXISTS order_status_history (
 
 -- ---------- Payments (M-Pesa / cash) ----------
 CREATE TABLE IF NOT EXISTS payments (
-    id             INT AUTO_INCREMENT PRIMARY KEY,
-    order_id       INT NOT NULL,
-    method         ENUM('mpesa','cash') NOT NULL,
-    amount         DECIMAL(10,2) NOT NULL,
-    mpesa_phone    VARCHAR(20) NULL,
-    mpesa_receipt  VARCHAR(30) NULL,                       -- receipt code from M-Pesa callback
-    status         ENUM('pending','success','failed') NOT NULL DEFAULT 'pending',
-    created_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    id                  INT AUTO_INCREMENT PRIMARY KEY,
+    order_id            INT NOT NULL,
+    method              ENUM('mpesa','cash') NOT NULL,
+    amount              DECIMAL(10,2) NOT NULL,
+    mpesa_phone         VARCHAR(20) NULL,
+    mpesa_receipt       VARCHAR(30) NULL,                   -- receipt code from M-Pesa callback
+    checkout_request_id VARCHAR(100) NULL,
+    merchant_request_id VARCHAR(100) NULL,
+    status              ENUM('pending','success','failed') NOT NULL DEFAULT 'pending',
+    created_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
 );
 
