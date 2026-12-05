@@ -1,7 +1,7 @@
 Array
 (
-    [MerchantRequestID] => 1cd1-46f5-af0b-8e330f1a2ac5872654
-    [CheckoutRequestID] => ws_CO_021220261513089791919958
+    [MerchantRequestID] => 8f38-49f8-9be4-b87d691148b43344893
+    [CheckoutRequestID] => ws_CO_031220262116361791919958
     [ResponseCode] => 0
     [ResponseDescription] => Success. Request accepted for processing
     [CustomerMessage] => Success. Request accepted for processing
