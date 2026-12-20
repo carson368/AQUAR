@@ -1,7 +1,7 @@
 <?php
 $host = "localhost";
-$username = "root";
-$password = "";
+$username = "carson";
+$password = "chary";
 $database = "aquafresh_db";
 
 $conn = new mysqli($host , $username , $password , $database);
